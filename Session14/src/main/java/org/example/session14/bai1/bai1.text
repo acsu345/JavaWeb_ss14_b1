@@ -1,0 +1,29 @@
+Luồng chạy thực tế:
+Session session = openSession();
+
+Mở session nhưng không mở transaction
+
+Bước 1: Update Order
+Order order = session.get(Order.class, orderId);
+order.setStatus("PAID");
+session.update(order);
+
+Hibernate sẽ:
+
+Đưa object vào persistence context
+Có thể flush xuống database ngay
+
+Vì không có transaction nên mỗi lệnh có thể bị auto-commit
+
+Bước 2: Lỗi xảy ra
+if (true) throw new RuntimeException(...);
+
+Chương trình nhảy vào catch
+
+Vấn đề:
+catch (Exception e) {
+    System.out.println("Lỗi hệ thống...");
+}
+Không rollback
+Không có transaction để rollback
+Order có thể đã được ghi xuống database
